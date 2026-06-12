@@ -1,0 +1,14 @@
+{
+  "name": "ExamForge AI",
+  "short_name": "ExamForge",
+  "description": "Zero-trust examination platform. Every candidate gets a unique paper.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060d1a",
+  "theme_color": "#060d1a",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

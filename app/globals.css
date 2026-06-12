@@ -1,0 +1,228 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import '@fortawesome/fontawesome-free/css/all.min.css';
+
+@layer base {
+  :root {
+    --glass-bg: rgba(17, 24, 39, 0.6);
+    --glass-border: rgba(59, 130, 246, 0.15);
+  }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: #0a0e1a;
+    color: #f1f5f9;
+    overflow-x: hidden;
+  }
+  code, pre, .hash-address {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  }
+}
+
+@layer components {
+  .glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .glass-card:hover {
+    border-color: rgba(59, 130, 246, 0.25);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 24px rgba(59, 130, 246, 0.2);
+    transform: translateY(-2px);
+  }
+  .glow-text {
+    background: linear-gradient(135deg, #93c5fd, #67e8f9, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: #fff;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    cursor: pointer;
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+  }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #cbd5e1;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 14px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+  }
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  .security-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #34d399;
+    background: rgba(52, 211, 153, 0.1);
+    border: 1px solid rgba(52, 211, 153, 0.2);
+    padding: 4px 12px;
+    border-radius: 100px;
+  }
+  .security-badge .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #34d399;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+}
+
+/* ── Blockchain Hash-Chain Draw ── */
+.hash-chain {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+}
+.hash-block {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: #3b82f6;
+  opacity: 0;
+  transform: scaleX(0);
+  animation: hashDraw 0.4s ease-out forwards;
+}
+.hash-block:nth-child(1) { animation-delay: 0.0s; }
+.hash-block:nth-child(2) { animation-delay: 0.08s; }
+.hash-block:nth-child(3) { animation-delay: 0.16s; }
+.hash-block:nth-child(4) { animation-delay: 0.24s; }
+.hash-block:nth-child(5) { animation-delay: 0.32s; }
+.hash-block:nth-child(6) { animation-delay: 0.40s; }
+.hash-block:nth-child(7) { animation-delay: 0.48s; }
+.hash-block:nth-child(8) { animation-delay: 0.56s; }
+@keyframes hashDraw {
+  0% { opacity: 0; transform: scaleX(0); }
+  60% { opacity: 1; transform: scaleX(1.2); }
+  100% { opacity: 0.8; transform: scaleX(1); }
+}
+
+/* ── Sync Status Indicator ── */
+.sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.sync-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  transition: background 0.5s;
+}
+.sync-status.syncing .sync-dot {
+  background: #f59e0b;
+  animation: syncPulse 0.8s ease-in-out infinite;
+}
+.sync-status.synced .sync-dot {
+  background: #10b981;
+  animation: syncPulse 1.5s ease-in-out infinite;
+}
+.sync-status.synced .sync-label { color: #10b981; }
+.sync-status.syncing .sync-label { color: #f59e0b; }
+@keyframes syncPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+  50% { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0); }
+}
+.sync-status.syncing .sync-dot {
+  animation-name: syncPulseAmber;
+}
+@keyframes syncPulseAmber {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+  50% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0); }
+}
+
+/* ── ZKP Loader Pulse ── */
+.zkp-loader {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.zkp-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #3b82f6;
+  animation: zkpPulse 1.2s ease-in-out infinite;
+}
+.zkp-dot:nth-child(2) { animation-delay: 0.2s; }
+.zkp-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes zkpPulse {
+  0%, 100% { transform: scale(0.6); opacity: 0.3; }
+  50% { transform: scale(1); opacity: 1; }
+}
+
+/* ── SBT Minting Success ── */
+.sbt-success {
+  animation: sbtPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+@keyframes sbtPop {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.sbt-glow {
+  animation: sbtGlow 2s ease-in-out infinite;
+}
+@keyframes sbtGlow {
+  0%, 100% { box-shadow: 0 0 10px rgba(16, 185, 129, 0.3); }
+  50% { box-shadow: 0 0 30px rgba(16, 185, 129, 0.6); }
+}
+
+@media (prefers-reduced-motion) {
+  .glass-card { backdrop-filter: none; background: rgba(17, 24, 39, 0.92); }
+  .security-badge .dot { animation: none; }
+  .hash-block { animation: none; opacity: 0.8; transform: scaleX(1); }
+  .sync-dot { animation: none !important; }
+  .zkp-dot { animation: none; opacity: 1; }
+  .sbt-success { animation: none; opacity: 1; transform: scale(1); }
+  .sbt-glow { animation: none; }
+}
+
+/* ── RainbowKit ConnectButton Glass Wrapper ── */
+.rk-glass-wrapper [data-rk] button {
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(59, 130, 246, 0.15) !important;
+  transition: all 0.2s ease !important;
+}
+.rk-glass-wrapper [data-rk] button:hover {
+  border-color: rgba(59, 130, 246, 0.4) !important;
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.15) !important;
+}

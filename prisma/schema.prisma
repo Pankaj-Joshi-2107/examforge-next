@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ExamStatus {
+  DRAFT
+  ACTIVE
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  domain    String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users     User[]
+  templates Template[]
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  name           String?
+  walletAddress  String?  @unique
+  role           String   @default("candidate") // admin, examiner, candidate
+  organizationId String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization? @relation(fields: [organizationId], references: [id])
+  exams        Exam[]
+  examResults  ExamResult[]
+}
+
+model Template {
+  id             String     @id @default(cuid())
+  title          String
+  subject        String
+  objective      String
+  difficulty     Difficulty @default(MEDIUM)
+  variables      Json       @default("[]")
+  organizationId String?
+  active         Boolean    @default(true)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  organization Organization? @relation(fields: [organizationId], references: [id])
+  variants     Variant[]
+}
+
+model Variant {
+  id          String   @id @default(cuid())
+  templateId  String
+  label       String   // A, B, C, ...
+  content     Json     // question text, options, correct answer
+  difficulty  Float    @default(5.0)
+  embedding   Unsupported("vector(1536)")? // pgvector
+  createdAt   DateTime @default(now())
+
+  template Template @relation(fields: [templateId], references: [id])
+}
+
+model Exam {
+  id             String      @id @default(cuid())
+  title          String
+  organizationId String?
+  examDate       DateTime?
+  duration       Int         @default(5400) // seconds
+  status         ExamStatus  @default(DRAFT)
+  totalCandidates Int        @default(0)
+  metadata       Json?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  results       ExamResult[]
+  examQuestions ExamQuestion[]
+}
+
+model ExamQuestion {
+  id        String @id @default(cuid())
+  examId    String
+  variantId String
+  order     Int
+
+  exam    Exam    @relation(fields: [examId], references: [id])
+  variant Variant
+}
+
+model ExamResult {
+  id         String   @id @default(cuid())
+  examId     String
+  userId     String
+  answers    Json     @default("[]")
+  score      Float?
+  total      Float?
+  zkProof    Json?    // Groth16 proof data
+  blockchainTx String? // mint tx hash
+  ipfsHash   String?  // certificate IPFS hash
+  submitted  Boolean  @default(false)
+  startedAt  DateTime @default(now())
+  submittedAt DateTime?
+  createdAt  DateTime @default(now())
+
+  exam Exam @relation(fields: [examId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+}
+
+model SessionQueue {
+  id        String   @id @default(cuid())
+  examId    String
+  userId    String
+  status    String   @default("queued") // queued, generating, ready, failed
+  priority  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
