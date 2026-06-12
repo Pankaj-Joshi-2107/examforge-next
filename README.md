@@ -110,6 +110,3 @@ IndexedDB stores questions, answers, and a sync queue. Service worker handles ba
 
 MIT
 
----
-
-If you'd like, I can also add a LICENSE file, a nice project badge header, or switch the default branch to `main` and enable a basic GitHub Actions CI workflow. ✨
